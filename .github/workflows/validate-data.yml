@@ -37,9 +37,13 @@ jobs:
         run: npm run validate-data
       - name: Typecheck and build
         run: npm run build
+      - name: Check the built site (dist/)
+        run: npm run check-dist
       - name: Check phoneticEffects and tags style
         run: |
           npx tsx scripts/normalize-effects.ts --check
           npx tsx scripts/normalize-tags.ts --check
       - name: Validate Source Links
+        # Fails on 404/410, malformed URLs and duplicate Google Books IDs;
+        # rate limits, 5xx and timeouts are only warnings.
         run: npx tsx scripts/validate-links.ts

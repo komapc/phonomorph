@@ -1,3 +1,10 @@
+// Checks the source URLs in public/data/sources_mapped.json.
+// Usage: npx tsx scripts/validate-links.ts
+//
+// Errors (exit 1): a URL that is gone (404/410) or malformed, or a Google Books
+// ID used by two sources (a copy-paste placeholder).
+// Warnings (never fail): rate limits, 5xx, timeouts and network errors, which
+// say more about the CI runner than about the link.
 import * as fs from 'fs';
 import * as path from 'path';
 import * as https from 'https';
@@ -78,18 +85,25 @@ async function validate() {
   const sources = JSON.parse(fs.readFileSync(MAPPED_SOURCES, 'utf8')) as Record<string, SourceMeta>;
   const entries = Object.entries(sources).filter(([, meta]) => meta.url);
 
-  let failedCount = 0;
+  const errors: string[] = [];
+  const warnings: string[] = [];
   const googleBookIds = new Map<string, string>();
 
   for (const [, meta] of entries) {
     process.stdout.write(`Checking: ${meta.title.padEnd(50).slice(0, 50)}... `);
     
+    if (!URL.canParse(meta.url!)) {
+      console.log('❌ malformed URL');
+      errors.push(`${meta.title}: malformed URL ${meta.url}`);
+      continue;
+    }
+
     // Check for duplicate Google Books IDs (common placeholder error)
     if (meta.url?.includes('books.google.com/books?id=')) {
       const id = new URL(meta.url).searchParams.get('id');
       if (id) {
         if (googleBookIds.has(id)) {
-          console.log(`⚠️ WARNING: Duplicate Google Books ID detected (Previously: ${googleBookIds.get(id)})`);
+          errors.push(`${meta.title}: same Google Books ID as "${googleBookIds.get(id)}" (${meta.url})`);
         } else {
           googleBookIds.set(id, meta.title);
         }
@@ -101,16 +115,23 @@ async function validate() {
     if (result.ok) {
       console.log(`✅ OK ${result.status ? `(${result.status})` : ''}`);
     } else {
-      console.log(`❌ FAILED ${result.status ? `(Status: ${result.status})` : `(Error: ${result.error})`}`);
-      failedCount++;
+      const why = result.status ? `HTTP ${result.status}` : result.error;
+      const gone = result.status === 404 || result.status === 410;
+      console.log(`${gone ? '❌' : '⚠️'} FAILED (${why})`);
+      (gone ? errors : warnings).push(`${meta.title}: ${why} ${meta.url}`);
     }
   }
 
-  if (failedCount > 0) {
-    console.error(`\n❌ Validation complete. ${failedCount} URLs failed audit.`);
-  } else {
-    console.log('\n✅ All URLs validated successfully.');
+  // GitHub annotations show up on the run summary and the PR.
+  const gha = !!process.env.GITHUB_ACTIONS;
+  for (const w of warnings) console.log(gha ? `::warning title=Source link::${w}` : `⚠️ ${w}`);
+  for (const e of errors) console.log(gha ? `::error title=Source link::${e}` : `❌ ${e}`);
+
+  if (errors.length > 0) {
+    console.error(`\n❌ ${errors.length} source link(s) broken, ${warnings.length} warning(s).`);
+    process.exit(1);
   }
+  console.log(`\n✅ No broken source links${warnings.length ? ` (${warnings.length} warning(s): not counted as broken)` : ''}.`);
 }
 
 validate();
