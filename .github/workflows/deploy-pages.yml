@@ -29,7 +29,15 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      # Same data gates as validate-data.yml, so a direct push or a manual run
+      # cannot deploy data that CI would reject. Source links are not checked
+      # here: an external site going down must not block a deploy.
+      - run: npm run validate-data
+      - run: |
+          npx tsx scripts/normalize-effects.ts --check
+          npx tsx scripts/normalize-tags.ts --check
       - run: npm run build
+      - run: npm run check-dist
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
