@@ -142,7 +142,10 @@ function generate() {
       // <2 shifts: noindex'd as thin (same rule as language hubs).
       const n = transformations.filter(t => t.tags && t.tags.includes(fam)).length;
       if (n < 2 || !hubNameOk(fam)) { skipped++; return; }
-      xml += urlEntry(BASE_URL + '/family/' + encodeURIComponent(fam), maxDate(familyDates.get(fam) || []), 'monthly', '0.7');
+      // A family that shifts carry only as a tag (src/data/familyTags.ts) has
+      // no example dates; fall back to the shifts tagged with it.
+      const dates = familyDates.get(fam) || transformations.filter(t => t.tags && t.tags.includes(fam)).map(t => dateForTransformation(t.id));
+      xml += urlEntry(BASE_URL + '/family/' + encodeURIComponent(fam), maxDate(dates), 'monthly', '0.7');
     });
     if (skipped) console.log(`   (skipped ${skipped} family hubs with <2 tagged transformations)`);
   }

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import type { IPASymbol, Transformation, IPASymbolMeta, TransformationMeta, DataManifest } from '../src/data/loader';
 import { synchronicFlags } from '../src/utils/synchronic';
 import { languageNames } from '../src/utils/languageNames';
+import { FAMILY_TAGS } from '../src/data/familyTags';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -110,6 +111,11 @@ function rebuild() {
         tags: content.tags || []
       };
     }).sort((a, b) => a.id.localeCompare(b.id));
+
+    // Families that shifts carry only as a tag (see src/data/familyTags.ts).
+    for (const t of transformations) {
+      for (const tag of t.tags || []) if (FAMILY_TAGS.has(tag)) families.add(tag);
+    }
 
     // 3. Persist Unattested pairs
     let unattested: string[] = [];
