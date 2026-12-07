@@ -57,6 +57,15 @@ export function hasExamples(t: TransformationLike): boolean {
   return (t.languageExamples || []).some((le) => (le.examples || []).length > 0);
 }
 
+/**
+ * A shift attested in a single language and backed by at most one source is
+ * thin: its page stays linkable but out of the index (transformSeo) and the
+ * sitemap (scripts/generate-sitemap.cjs repeats this rule).
+ */
+export function isThinShift(t: TransformationLike & { sources?: string[] }): boolean {
+  return (t.languageExamples || []).length === 1 && (t.sources || []).length <= 1;
+}
+
 function joinNatural(items: string[], max: number): string {
   if (items.length <= max) {
     return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;

@@ -194,8 +194,8 @@ async function main() {
       for (const tag of t.tags || []) add(familySet.has(tag) ? byMode.family : byMode.process, tag, t);
     }
     // Names that are awkward as file names / URL path segments stay on the SPA.
-    // Single-shift hubs get a page too, so the links to them don't answer 404;
-    // hubSeo marks them noindex and the sitemap leaves them out.
+    // Hubs below hubSeo's MIN_INDEXED_HUB_SHIFTS get a page too, so the links to
+    // them don't answer 404; hubSeo marks them noindex and the sitemap leaves them out.
     const metaById = new Map(catalog.map((t) => [t.id, t]));
     let hubs = 0;
     for (const [mode, groups] of Object.entries(byMode) as [HubPayload['mode'], typeof byMode.language][]) {
