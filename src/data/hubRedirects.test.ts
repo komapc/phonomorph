@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { FAMILY_TAGS } from './familyTags';
 
 // public/data/hub-redirects.json maps old hub paths (merged labels that got search
 // impressions) to the page that replaced them; scripts/prerender.ts writes a
@@ -23,8 +24,9 @@ for (const f of readdirSync(TRANSFORMATIONS).filter((f) => f.endsWith('.json')))
   }
   for (const tag of t.tags || []) tags.add(tag);
 }
-// Same derivation as scripts/rebuild-index.ts (languages) and prerender.ts (family
-// hub = a tag that is a family; process hub = any other tag).
+for (const f of FAMILY_TAGS) families.add(f);
+// Same derivation as scripts/rebuild-index.ts (languages, families incl. FAMILY_TAGS)
+// and prerender.ts (family hub = a tag that is a family; process hub = any other tag).
 const live = (p: string) => {
   const [mode, name] = p.split('/');
   if (mode === 'language') return languages.has(name);
