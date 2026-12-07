@@ -10,10 +10,12 @@ describe('hubSeo', () => {
     expect(s.robots).toBeUndefined();
   });
 
-  it('marks single-shift hubs noindex', () => {
+  it('marks hubs with fewer than 3 shifts noindex', () => {
     const s = hubSeo('process', 'Rare', 1);
     expect(s.robots).toBe('noindex, follow');
     expect(s.head.some(t => t.attrs.name === 'robots')).toBe(true);
+    expect(hubSeo('process', 'Rare', 2).robots).toBe('noindex, follow');
+    expect(hubSeo('process', 'Rare', 3).robots).toBeUndefined();
   });
 
   it('puts the language count in process titles', () => {

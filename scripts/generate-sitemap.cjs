@@ -49,6 +49,8 @@ function buildLastCommitDateMap(paths) {
 
 // Same rule as scripts/prerender.ts: hubs whose name can't be a file name are not
 // prerendered (they 404 on GitHub Pages), so they must not be listed either.
+// Hubs with fewer shifts are noindex'd (MIN_INDEXED_HUB_SHIFTS in src/seo/hubSeo.ts).
+const MIN_HUB_SHIFTS = 3;
 const hubNameOk = (n) => !/[\\/?#%:*"<>|]/.test(n) && !n.startsWith('.') && n.trim() === n;
 
 function urlEntry(loc, lastmod, changefreq, priority) {
@@ -101,7 +103,7 @@ function generate() {
   }
 
   // Add Language Hubs (lastmod = most recent commit among the transformations shown on that hub).
-  // Hubs with under 2 shifts are noindex'd (functions/_middleware.js, HubPage.tsx)
+  // Hubs with under MIN_HUB_SHIFTS shifts are noindex'd (src/seo/hubSeo.ts)
   // as thin near-duplicate content, so don't list them here either.
   if (index.stats && index.stats.languages) {
     let skippedThin = 0;
@@ -109,10 +111,10 @@ function generate() {
       const dates = transformations
         .filter(t => t.languages && t.languages.includes(lang))
         .map(t => dateForTransformation(t.id));
-      if (dates.length < 2 || !hubNameOk(lang)) { skippedThin++; return; }
+      if (dates.length < MIN_HUB_SHIFTS || !hubNameOk(lang)) { skippedThin++; return; }
       xml += urlEntry(BASE_URL + '/language/' + encodeURIComponent(lang), maxDate(dates), 'monthly', '0.7');
     });
-    if (skippedThin) console.log(`   (skipped ${skippedThin} language hubs with <2 shifts — noindex'd, thin content)`);
+    if (skippedThin) console.log(`   (skipped ${skippedThin} language hubs with <${MIN_HUB_SHIFTS} shifts — noindex'd, thin content)`);
   }
 
   // Add Family Hubs. Families live on each transformation's languageExamples,
@@ -139,15 +141,15 @@ function generate() {
   if (index.stats && index.stats.families) {
     let skipped = 0;
     index.stats.families.forEach(fam => {
-      // <2 shifts: noindex'd as thin (same rule as language hubs).
+      // Under MIN_HUB_SHIFTS shifts: noindex'd as thin (same rule as language hubs).
       const n = transformations.filter(t => t.tags && t.tags.includes(fam)).length;
-      if (n < 2 || !hubNameOk(fam)) { skipped++; return; }
+      if (n < MIN_HUB_SHIFTS || !hubNameOk(fam)) { skipped++; return; }
       // A family that shifts carry only as a tag (src/data/familyTags.ts) has
       // no example dates; fall back to the shifts tagged with it.
       const dates = familyDates.get(fam) || transformations.filter(t => t.tags && t.tags.includes(fam)).map(t => dateForTransformation(t.id));
       xml += urlEntry(BASE_URL + '/family/' + encodeURIComponent(fam), maxDate(dates), 'monthly', '0.7');
     });
-    if (skipped) console.log(`   (skipped ${skipped} family hubs with <2 tagged transformations)`);
+    if (skipped) console.log(`   (skipped ${skipped} family hubs with <${MIN_HUB_SHIFTS} tagged transformations)`);
   }
 
   // Add Process Hubs
@@ -167,23 +169,28 @@ function generate() {
     const dates = transformations
       .filter(t => t.tags && t.tags.includes(proc))
       .map(t => dateForTransformation(t.id));
-    if (dates.length < 2 || !hubNameOk(proc)) { skippedProc++; return; }
+    if (dates.length < MIN_HUB_SHIFTS || !hubNameOk(proc)) { skippedProc++; return; }
     xml += urlEntry(BASE_URL + '/process/' + encodeURIComponent(proc), maxDate(dates), 'monthly', '0.6');
   });
-  if (skippedProc) console.log(`   (skipped ${skippedProc} process hubs with <2 shifts — noindex'd, thin content)`);
+  if (skippedProc) console.log(`   (skipped ${skippedProc} process hubs with <${MIN_HUB_SHIFTS} shifts — noindex'd, thin content)`);
 
-  // Add transformation routes. Pages with no language examples are noindex'd
-  // (hasExamples in src/utils/transformMeta.ts), so leave them out.
+  // Add transformation routes. Pages with no language examples, or with one
+  // language and at most one source, are noindex'd (hasExamples and isThinShift
+  // in src/utils/transformMeta.ts), so leave them out.
   let skippedEmpty = 0;
+  let skippedThinShift = 0;
   transformations.forEach(t => {
     const [from, to] = t.id.split('_to_');
     const file = path.join(REPO_ROOT, 'public/data/transformations', t.id + '.json');
     const content = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
     const hasExamples = (content.languageExamples || []).some(le => (le.examples || []).length > 0);
     if (!hasExamples) { skippedEmpty++; return; }
+    const thin = (content.languageExamples || []).length === 1 && (content.sources || []).length <= 1;
+    if (thin) { skippedThinShift++; return; }
     xml += urlEntry(BASE_URL + '/transform/' + from + '/' + to, dateForTransformation(t.id), 'monthly', '0.6');
   });
   if (skippedEmpty) console.log(`   (skipped ${skippedEmpty} transformations with no language examples — noindex'd)`);
+  if (skippedThinShift) console.log(`   (skipped ${skippedThinShift} transformations with one language and <=1 source — noindex'd)`);
 
   xml += '</urlset>';
 

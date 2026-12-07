@@ -19,7 +19,7 @@ describe('transformSeo', () => {
   };
 
   it('builds canonical, title and a single title/description tag', () => {
-    const seo = transformSeo({ ...base, transformation: t });
+    const seo = transformSeo({ ...base, transformation: { ...t, sources: [...t.sources, 'Jones (2010)'] } });
     expect(seo.canonical).toBe('https://echodrift.lipu.dev/transform/p/f');
     expect(seo.title).toContain('Fricativization: [p] → [f]');
     expect(seo.head.filter((h) => h.tag === 'title')).toHaveLength(1);
@@ -30,6 +30,13 @@ describe('transformSeo', () => {
     const seo = transformSeo({ ...base, transformation: { ...t, languageExamples: [] } });
     expect(seo.robots).toBe('noindex, follow');
     expect(headTagsToHtml(seo.head)).toContain('name="robots" content="noindex, follow"');
+  });
+
+  it('noindexes shifts with one language and at most one source', () => {
+    expect(transformSeo({ ...base, transformation: t }).robots).toBe('noindex, follow');
+    expect(transformSeo({ ...base, transformation: { ...t, sources: [] } }).robots).toBe('noindex, follow');
+    const twoLanguages = [...t.languageExamples, { language: 'Laz', examples: [{ from: 'c', to: 'd' }] }];
+    expect(transformSeo({ ...base, transformation: { ...t, languageExamples: twoLanguages } }).robots).toBeUndefined();
   });
 
   it('uses mapped source titles for citations', () => {

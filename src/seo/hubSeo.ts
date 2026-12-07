@@ -37,6 +37,9 @@ const PARENT: Record<HubKind, string> = {
   process: '/glossary',
 };
 
+/** Hubs with fewer shifts are noindex. scripts/generate-sitemap.cjs repeats this as MIN_HUB_SHIFTS. */
+export const MIN_INDEXED_HUB_SHIFTS = 3;
+
 /**
  * `languages` is the number of distinct languages across the hub's shifts; process
  * hubs use it in the title ("Lenition — definition and examples in 315 languages").
@@ -61,8 +64,9 @@ export function hubSeo(mode: HubKind, name: string, count: number, languages?: n
         `${count} documented phonetic shifts and sound changes for the ${NOUN[mode]} ${name} — transformations, language examples and sources on the ${SITE_NAME} atlas.`,
         200
       );
-  // Hubs with a single shift are thin near-duplicates: linkable, not indexed.
-  const robots = count < 2 ? 'noindex, follow' : undefined;
+  // Hubs with fewer than MIN_INDEXED_HUB_SHIFTS shifts are thin near-duplicates:
+  // linkable, not indexed.
+  const robots = count < MIN_INDEXED_HUB_SHIFTS ? 'noindex, follow' : undefined;
   const image = `${SITE_ORIGIN}/og-preview.png`;
   const meta = (key: 'name' | 'property', k: string, content: string): HeadTag => ({
     tag: 'meta',

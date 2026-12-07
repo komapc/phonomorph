@@ -2,7 +2,7 @@
 // /transform/:from/:to page. Consumed by the React page (client), the build-time
 // prerenderer (scripts/prerender.ts) and the crawler middleware
 // (functions/_middleware.js), so the three can never drift apart.
-import { transformTitle, transformDescription, transformSummary, hasExamples, primaryEffect } from '../utils/transformMeta';
+import { transformTitle, transformDescription, transformSummary, hasExamples, isThinShift, primaryEffect } from '../utils/transformMeta';
 
 export const SITE_ORIGIN = 'https://echodrift.lipu.dev';
 export const SITE_NAME = 'EchoDrift';
@@ -72,8 +72,9 @@ export function transformSeo(input: TransformSeoInput): TransformSeo {
   const title = transformTitle(pair, transformation, fromSymbol);
   const description = transformDescription(pair, transformation, fromSymbol, toSymbol);
   const summary = transformSummary(fromSymbol, toSymbol, transformation);
-  // A preamble with no language examples is thin; keep it linkable but out of the index.
-  const robots = hasExamples(transformation) ? undefined : 'noindex, follow';
+  // No language examples, or one language with at most one source, is thin;
+  // keep it linkable but out of the index.
+  const robots = hasExamples(transformation) && !isThinShift(transformation) ? undefined : 'noindex, follow';
   const tags = transformation.tags || [];
 
   const meta = (key: 'name' | 'property', k: string, content: string): HeadTag => ({
