@@ -81,7 +81,7 @@ export const searchTransformations = (query: string, dataIndex: DataIndex | null
       const nameMatch = t.name.toLowerCase().includes(queryLower);
       const idMatch = t.id.toLowerCase().includes(queryLower);
       const tagMatch = t.tags?.some(tag => tag.toLowerCase().includes(queryLower));
-      const langMatch = t.languages?.some(lang => lang.toLowerCase().includes(queryLower));
+      const langMatch = [...(t.languages || []), ...(t.labels || [])].some(lang => lang.toLowerCase().includes(queryLower));
       return nameMatch || idMatch || tagMatch || langMatch;
     })
     .slice(0, 15) // Limit to 15 results

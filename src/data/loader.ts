@@ -75,7 +75,11 @@ export interface TransformationMeta {
   isMixed?: boolean;
   // Every allophonic entry is free variation (badge FREE instead of ALLO)
   isFree?: boolean;
+  // Language hubs the shift is on: each label reduced by hubLanguage(), so
+  // "Japanese (Tokyo)" and "Latin to Japanese" both put it on Japanese.
   languages?: string[];
+  // The raw labels that differ from their hub, for search ("Tokyo", "Latin").
+  labels?: string[];
   tags?: string[];
 }
 
@@ -86,7 +90,7 @@ export interface DataManifest {
     totalSources: number;
     totalAllophones: number;
     families: string[];
-    /** Raw language labels, one hub page each. */
+    /** Language hub names (labels reduced by hubLanguage), one hub page each. */
     languages: string[];
     /** Number of distinct languages once labels are reduced to plain names (languageNames). */
     languageCount: number;
@@ -106,7 +110,7 @@ export interface DataIndex {
     totalSources: number;
     totalAllophones: number;
     families: string[];
-    /** Raw language labels, one hub page each. */
+    /** Language hub names (labels reduced by hubLanguage), one hub page each. */
     languages: string[];
     /** Number of distinct languages once labels are reduced to plain names (languageNames). */
     languageCount: number;

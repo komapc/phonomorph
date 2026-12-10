@@ -8,6 +8,7 @@ import { transformSeo, jsonForScript } from '../seo/transformSeo';
 import { HeadTags } from '../seo/HeadTags';
 import { changeKind } from '../utils/transformMeta';
 import { hubNameOk } from '../utils/hubName';
+import { hubLanguage } from '../utils/languageNames';
 
 const Wikilink = ({ children, type = 'wiki', showText = true }: { children: string, type?: 'wiki' | 'google', showText?: boolean }) => {
   const url = type === 'wiki' 
@@ -196,8 +197,8 @@ export function TransformationView({
             <div key={i} style={{ marginBottom: '1rem', background: 'rgba(255,255,255,0.05)', padding: '1rem', borderRadius: '8px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                 <span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  {hubNameOk(lang.language) ? (
-                    <Link to={`/language/${encodeURIComponent(lang.language)}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                  {hubNameOk(hubLanguage(lang.language)) ? (
+                    <Link to={`/language/${encodeURIComponent(hubLanguage(lang.language))}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                       {lang.language}
                     </Link>
                   ) : (

@@ -22,6 +22,7 @@ import { execSync } from 'child_process';
 import { transformSummary } from '../src/utils/transformMeta';
 import { lawFor } from '../src/data/laws';
 import { hubNameOk } from '../src/utils/hubName';
+import { hubLanguage } from '../src/utils/languageNames';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -301,9 +302,17 @@ async function main() {
       'landmarks.html'
     );
 
-    // Renamed shifts: GitHub Pages cannot send a 301, so the old URL gets an
-    // instant meta refresh (which Google treats as a permanent redirect) plus a
-    // canonical pointing at the new page.
+    // GitHub Pages cannot send a 301, so an old URL gets an instant meta refresh
+    // (which Google treats as a permanent redirect) plus a canonical pointing at
+    // the new page.
+    const writeStub = (out: string, target: string, what: string) => {
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      fs.writeFileSync(
+        out,
+        `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${target}"><meta http-equiv="refresh" content="0; url=${target}"></head><body><p>${what} has moved to <a href="${target}">${target}</a>.</p></body></html>\n`
+      );
+    };
+    // Renamed shifts.
     const redirects = readJson<Record<string, string>>(path.join(DATA, 'redirects.json'));
     let redirected = 0;
     for (const [oldId, newId] of Object.entries(redirects)) {
@@ -312,11 +321,7 @@ async function main() {
       if (fs.existsSync(out) || !byId.has(newId)) continue;
       const [nf, nt] = newId.split('_to_');
       const target = `${SITE_ORIGIN}/transform/${encodeURIComponent(nf)}/${encodeURIComponent(nt)}`;
-      fs.mkdirSync(path.dirname(out), { recursive: true });
-      fs.writeFileSync(
-        out,
-        `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${target}"><meta http-equiv="refresh" content="0; url=${target}"></head><body><p>This shift has moved to <a href="${target}">${target}</a>.</p></body></html>\n`
-      );
+      writeStub(out, target, 'This shift');
       redirected++;
     }
 
@@ -336,12 +341,31 @@ async function main() {
         continue;
       }
       const target = `${SITE_ORIGIN}/${newPath.split('/').map(encodeURIComponent).join('/')}`;
-      fs.writeFileSync(
-        out,
-        `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${target}"><meta http-equiv="refresh" content="0; url=${target}"></head><body><p>This page has moved to <a href="${target}">${target}</a>.</p></body></html>\n`
-      );
+      writeStub(out, target, 'This page');
       redirected++;
     }
+
+    // Language labels whose hub is their plain name (hubLanguage: "Latin to
+    // Spanish", "Spanish (Andalusian)" → Spanish) had a hub of their own until the
+    // hubs were keyed by plain name: send the old URL to the merged hub.
+    const labelRedirects = new Map<string, string>();
+    for (const t of catalog) {
+      for (const label of t.labels || []) {
+        const hub = hubLanguage(label);
+        if (hub !== label && hubNameOk(label) && hubNameOk(hub)) labelRedirects.set(`language/${label}`, `language/${hub}`);
+      }
+    }
+    let labelStubs = 0;
+    for (const [oldPath, newPath] of labelRedirects) {
+      const out = path.join(DIST, `${oldPath}.html`);
+      // An entry in hub-redirects.json (above) wins.
+      if (fs.existsSync(out) || !fs.existsSync(path.join(DIST, `${newPath}.html`))) continue;
+      const target = `${SITE_ORIGIN}/${newPath.split('/').map(encodeURIComponent).join('/')}`;
+      writeStub(out, target, 'This page');
+      labelStubs++;
+      redirected++;
+    }
+    console.log(`   ${labelStubs} merged language labels redirect to their hub`);
 
     // GitHub Pages answers unknown paths with 404.html and a real 404 status. Use
     // the app shell so client-side routes without a prerendered page (compare,

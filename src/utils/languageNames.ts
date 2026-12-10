@@ -3,7 +3,8 @@
 // "Swabian (Horb)", "Proto-East-Cushitic to Oromo, Konso and Arbore",
 // "Nuu-chah-nulth m̓ ~ Makah b (correspondence)". languageNames() derives the
 // plain language name(s) from it for the dataset CSV and for language counts.
-// The raw field stays as is: it keys the /language/* hubs.
+// The raw field stays as is in the data; hubLanguage() turns it into the key of
+// its /language/* hub.
 //
 // Rule: keep the borrowing language of "X loans in Y", the outcome side of a
 // correspondence ("A ~ B"), the descendant side of "A to B"; drop
@@ -54,4 +55,14 @@ export function languageNames(raw: string): string[] {
     if (!names.length) names = [raw.trim()];
   }
   return unique(names.map((n) => ALIASES[n] ?? n));
+}
+
+// The /language/* hub a label belongs to: its plain name when the label names
+// exactly one lect ("Japanese (Tokyo)", "Latin to Spanish" and "Spanish" all go
+// to Spanish), otherwise the label itself ("Wu and Jin Chinese" keeps its own
+// hub). A fixed rule rather than "merge only when another label shares the
+// name", so a hub URL doesn't move when the data gains a second label.
+export function hubLanguage(raw: string): string {
+  const names = languageNames(raw);
+  return names.length === 1 ? names[0] : raw.trim();
 }
