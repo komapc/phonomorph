@@ -3,7 +3,7 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 import type { IPASymbol, Transformation, IPASymbolMeta, TransformationMeta, DataManifest } from '../src/data/loader';
 import { synchronicFlags } from '../src/utils/synchronic';
-import { languageNames } from '../src/utils/languageNames';
+import { languageNames, hubLanguage } from '../src/utils/languageNames';
 import { FAMILY_TAGS } from '../src/data/familyTags';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -76,12 +76,14 @@ function rebuild() {
     const totalSources = new Set<string>();
     let totalAllophones = 0;
     const families = new Set<string>();
-    const languages = new Set<string>();
+    const languages = new Set<string>(); // raw labels
+    const hubs = new Set<string>(); // their /language/* hubs (hubLanguage)
 
     const transformations: TransformationMeta[] = transFiles.map(file => {
       const content = JSON.parse(fs.readFileSync(path.join(transformationsDir, file), 'utf8')) as Transformation;
       const examples = content.languageExamples || [];
       const shiftLanguages: string[] = [];
+      const shiftLabels: string[] = [];
       
       examples.forEach(le => {
         totalExamples += (le.examples || []).length;
@@ -90,8 +92,11 @@ function rebuild() {
         }
         if (le.language) {
           const lang = le.language.trim();
+          const hub = hubLanguage(lang);
           languages.add(lang);
-          shiftLanguages.push(lang);
+          hubs.add(hub);
+          shiftLanguages.push(hub);
+          if (hub !== lang) shiftLabels.push(lang);
         }
       });
       
@@ -108,6 +113,7 @@ function rebuild() {
         ...(isMixed ? { isMixed: true } : {}),
         ...(isFree ? { isFree: true } : {}),
         languages: Array.from(new Set(shiftLanguages)),
+        ...(shiftLabels.length ? { labels: Array.from(new Set(shiftLabels)) } : {}),
         tags: content.tags || []
       };
     }).sort((a, b) => a.id.localeCompare(b.id));
@@ -147,7 +153,7 @@ function rebuild() {
         totalSources: totalSources.size,
         totalAllophones,
         families: Array.from(families).sort(),
-        languages: Array.from(languages).sort(),
+        languages: Array.from(hubs).sort(),
         // Labels name dialects, stages and loan sources ("Latin loans in Old
         // English"); counted by plain language name, the same way as the
         // dataset card and the CSV's language_normalized column.

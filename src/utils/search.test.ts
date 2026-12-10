@@ -11,7 +11,7 @@ const mockDataIndex: DataIndex = {
   ],
   transformations: [
     { id: 'p_to_b', name: 'Voicing', commonality: 5, tags: ['lenition'], languages: ['Latin'] },
-    { id: 'p_to_m', name: 'Nasalization', commonality: 3, tags: ['nasal'], languages: ['Old Irish'] },
+    { id: 'p_to_m', name: 'Nasalization', commonality: 3, tags: ['nasal'], languages: ['Irish'], labels: ['Old Irish to Irish'] },
     { id: 'p_to_p_asp', name: 'Aspiration', commonality: 4, tags: ['aspiration'] },
   ],
   unattested: [],
@@ -20,7 +20,7 @@ const mockDataIndex: DataIndex = {
     totalSources: 5,
     totalAllophones: 0,
     families: ['Indo-European'],
-    languages: ['Latin', 'Old Irish'],
+    languages: ['Latin', 'Irish'],
     languageCount: 2
   }
 };
@@ -28,6 +28,11 @@ const mockDataIndex: DataIndex = {
 describe('searchTransformations', () => {
   it('returns empty array for empty query', () => {
     expect(searchTransformations('', mockDataIndex)).toEqual([]);
+  });
+
+  it('finds transformations by language hub and by raw label', () => {
+    expect(searchTransformations('latin', mockDataIndex).map((r) => r.id)).toEqual(['p_to_b']);
+    expect(searchTransformations('old irish', mockDataIndex).map((r) => r.id)).toEqual(['p_to_m']);
   });
 
   it('returns empty array for null index', () => {

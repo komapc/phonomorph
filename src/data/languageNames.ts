@@ -1,10 +1,13 @@
 // Label overrides and name aliases for languageNames() (src/utils/languageNames.ts).
-// overrides: raw `language` label → names, for labels the derivation rule gets wrong.
+// overrides: raw `language` label → names, for labels the derivation rule gets wrong,
+// including a variety in parentheses that has its own label elsewhere in the data
+// ("English (Australian)" → Australian English, not English).
 // aliases: other names of one lect → the name used in the dataset. Covers spelling
 // variants and "Modern"/"Standard" names of the present-day language (Modern
 // Korean = Korean); not dialects or regional varieties (Puerto Rican Spanish).
 
 export const LANGUAGE_OVERRIDES: Record<string, string[]> = {
+  "al-Rubūʕah Arabic, younger speakers (Saudi Tihāmah)": ["al-Rubūʕah Arabic"],
   "Andalusian and Caribbean Spanish": ["Andalusian Spanish", "Caribbean Spanish"],
   "Ayacucho and Cuzco Quechua": ["Ayacucho Quechua", "Cuzco Quechua"],
   "Bade–Ngizim (Western Bade vs Gashua Bade and Ngizim)": ["Gashua Bade", "Ngizim"],
@@ -13,7 +16,14 @@ export const LANGUAGE_OVERRIDES: Record<string, string[]> = {
   "Eastern and Central Arrernte": ["Eastern Arrernte", "Central Arrernte"],
   "Ecuadorian Kichwa (Imbabura, Salasaca, Tena)": ["Imbabura Kichwa", "Salasaca Kichwa", "Tena Kichwa"],
   "Egyptian (Late Egyptian to Coptic)": ["Coptic"],
+  "English (Australian)": ["Australian English"],
+  "English (Broad Australian)": ["Australian English"],
+  "English (Broad New Zealand)": ["New Zealand English"],
+  "English (General American)": ["American English"],
+  "English (North American nasal system)": ["North American English"],
+  "English (North American)": ["North American English"],
   "English (Old English Palatalization)": ["Old English"],
+  "English (Western American)": ["American English"],
   "Finnic (Finnish)": ["Finnish"],
   "Greek (Ancient > Modern)": ["Modern Greek"],
   "Greek (Attic > Koine)": ["Koine Greek"],
@@ -23,12 +33,14 @@ export const LANGUAGE_OVERRIDES: Record<string, string[]> = {
   "Huaylas and Huánuco Quechua": ["Huaylas Quechua", "Huánuco Quechua"],
   "Huaylas, Huánuco and Pacaraos Quechua": ["Huaylas Quechua", "Huánuco Quechua", "Pacaraos Quechua"],
   "Imbabura, Salasaca and Tena Kichwa": ["Imbabura Kichwa", "Salasaca Kichwa", "Tena Kichwa"],
+  "Italian (Florentine Tuscan)": ["Tuscan Italian"],
   "Japanese (Late Middle Japanese)": ["Late Middle Japanese"],
   "Latin (Late/Vulgar)": ["Vulgar Latin"],
   "Latin (Vulgar Latin)": ["Vulgar Latin"],
   "Literary Lezgian to Dokuzpara dialect": ["Lezgian"],
   "Medieval Greek to Northern Greek dialects": ["Modern Greek"],
   "Middle Chinese to Southwestern Mandarin (Sichuanese)": ["Sichuanese"],
+  "Mongolian (Khalkha)": ["Khalkha Mongolian"],
   "Nakh-Daghestanian (Lak, Lezgic, Khinalug)": ["Lak", "Lezgic", "Khinalug"],
   "Neapolitan / Italian Dialects": ["Neapolitan"],
   "Old Polish (mazurated forms kept in Standard Polish)": ["Polish"],
@@ -44,14 +56,15 @@ export const LANGUAGE_OVERRIDES: Record<string, string[]> = {
   "Slavic (Old Church Slavonic, Czech, Serbo-Croatian)": ["Old Church Slavonic", "Czech", "Serbo-Croatian"],
   "Southern Min (Hokkien)": ["Hokkien"],
   "Spanish (Old Castilian)": ["Old Spanish"],
+  "Swabian (Horb)": ["Horb Swabian"],
   "Taiwanese Mandarin: Standard Guoyu ch- [ʈʂʰ] ~ colloquial Taiwan Guoyu c- [tsʰ] (correspondence)": ["Taiwanese Mandarin"],
   "Taiwanese Mandarin: Standard Guoyu zh- [ʈʂ] ~ colloquial Taiwan Guoyu z- [ts] (correspondence)": ["Taiwanese Mandarin"],
   "Tataltepec and Western Highland Chatino": ["Tataltepec Chatino", "Western Highland Chatino"],
   "Tokyo (Shitamachi) colloquial Japanese": ["Japanese"],
+  "Vietnamese (Hanoi)": ["Hanoi Vietnamese"],
   "Wenchang (Hainanese)": ["Hainanese"],
-  "Wu Chinese (Shanghainese)": ["Shanghainese"],
   "Wu and Jin Chinese": ["Wu Chinese", "Jin Chinese"],
-  "al-Rubūʕah Arabic, younger speakers (Saudi Tihāmah)": ["al-Rubūʕah Arabic"],
+  "Wu Chinese (Shanghainese)": ["Shanghainese"],
 };
 
 export const LANGUAGE_ALIASES: Record<string, string> = {
