@@ -130,7 +130,8 @@ const Sources = () => {
             onMouseEnter={(e) => meta.url && (e.currentTarget.style.transform = 'translateX(5px)')}
             onMouseLeave={(e) => meta.url && (e.currentTarget.style.transform = 'translateX(0)')}
           >
-            <div style={{ flex: 1 }}>
+            {/* Some citations contain long URLs: break them instead of widening every card. */}
+            <div style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.25rem' }}>
                 <BookOpen size={18} color={meta.url ? 'var(--accent-color)' : 'var(--text-secondary)'} />
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0 }}>{meta.title}</h3>
