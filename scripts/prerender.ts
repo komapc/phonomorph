@@ -11,7 +11,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer } from 'vite';
-import { buildPayload, landmarkItems } from '../src/data/transformPayload';
+import { buildPayload, landmarkItems, sourceItems } from '../src/data/transformPayload';
 import type { PayloadContext, SourceMeta } from '../src/data/transformPayload';
 import { transformSeo, headTagsToHtml, jsonForScript, SITE_ORIGIN, SITE_IMAGE_ALT } from '../src/seo/transformSeo';
 import type { HeadTag } from '../src/seo/transformSeo';
@@ -231,6 +231,7 @@ async function main() {
       // Only families with a hub page: one named on no shift's tags has none.
       ['families', { kind: 'families', families: manifest.stats.families.filter((f) => byMode.family.has(f) && hubNameOk(f)) }],
       ['laws', { kind: 'static' }],
+      ['sources', { kind: 'sources', sources: sourceItems(ctx.mappedSources) }],
     ];
     const symName = new Map(manifest.symbols.map((s) => [s.id, s]));
     const byFrom = new Map<string, DirectoryPayload['groups'][number]>();
@@ -286,8 +287,6 @@ async function main() {
     };
     const summary = `${catalog.length} documented phonetic shifts across ${manifest.stats.languageCount} languages`;
     const shells: [string, string, string][] = [
-      ['sources', 'Bibliography | EchoDrift — Phonetic Transformation Sources',
-        'Scholarly sources and linguistic databases used to document the evolution of sounds.'],
       ['stats', 'Atlas Health | EchoDrift Coverage Statistics',
         `Live statistics for the EchoDrift atlas: ${summary}, with sources, allophones and IPA matrix coverage.`],
     ];
