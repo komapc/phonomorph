@@ -162,5 +162,23 @@ export interface DirectoryPayload {
   }[];
 }
 
+/** One bibliography entry; `key` is the citation as the shifts quote it. */
+export interface SourceItem extends SourceMeta {
+  key: string;
+}
+
+/** Data of /sources: the bibliography, already sorted by title. */
+export interface SourcesPayload {
+  kind: 'sources';
+  sources: SourceItem[];
+}
+
+/** sources_mapped.json as the sorted list /sources shows. */
+export function sourceItems(mapped: Record<string, SourceMeta>): SourceItem[] {
+  return Object.entries(mapped)
+    .map(([key, { title, author, year, url }]) => ({ key, title, author, year, url }))
+    .sort((a, b) => a.title.localeCompare(b.title, 'en'));
+}
+
 /** Whatever a prerendered page embeds (see scripts/prerender.ts). */
-export type PagePayload = TransformPayload | HubPayload | StaticPayload | FamiliesPayload | DirectoryPayload | HomePayload;
+export type PagePayload = TransformPayload | HubPayload | StaticPayload | FamiliesPayload | DirectoryPayload | HomePayload | SourcesPayload;

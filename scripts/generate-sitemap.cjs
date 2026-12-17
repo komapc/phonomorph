@@ -7,6 +7,8 @@ const REPO_ROOT = path.join(__dirname, '..');
 const INDEX_FILE = path.join(REPO_ROOT, 'public/data/index.json');
 const SITEMAP_FILE = path.join(REPO_ROOT, 'public/sitemap.xml');
 
+// /stats is left out on purpose: its numbers are drawn by the client, so the
+// page has no text of its own for a search engine.
 const STATIC_ROUTES = [
   { route: '', file: 'src/pages/Home.tsx' },
   { route: '/about', file: 'src/pages/About.tsx' },
@@ -15,7 +17,6 @@ const STATIC_ROUTES = [
   { route: '/directory', file: 'src/pages/Directory.tsx' },
   { route: '/families', file: 'src/pages/Families.tsx' },
   { route: '/landmarks', file: 'src/pages/Home.tsx' },
-  { route: '/stats', file: 'src/pages/Home.tsx' },
   { route: '/laws', file: 'src/data/laws.ts' },
 ];
 

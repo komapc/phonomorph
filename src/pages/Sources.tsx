@@ -1,18 +1,18 @@
 import { useState, useEffect } from 'react';
 import { ExternalLink, BookOpen, Search } from 'lucide-react';
-
-interface SourceMeta {
-  title: string;
-  author?: string;
-  year?: number;
-  url?: string;
-  unmapped?: boolean;
-}
+import { usePagePayload } from '../contexts/PagePayloadContext';
+import { sourceItems } from '../data/transformPayload';
+import type { SourceItem } from '../data/transformPayload';
+import { SITE_IMAGE_ALT } from '../seo/transformSeo';
 
 const Sources = () => {
-  const [sources, setSources] = useState<Record<string, SourceMeta>>({});
+  // Embedded in the prerendered page; fetched when the visitor comes from another page.
+  const embedded = usePagePayload();
+  const embeddedSources = embedded?.kind === 'sources' ? embedded.sources : null;
+  const [fetched, setFetched] = useState<SourceItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!embeddedSources);
+  const sources = embeddedSources ?? fetched;
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -34,24 +34,25 @@ const Sources = () => {
   };
 
   useEffect(() => {
+    if (embeddedSources) return;
     fetch(`${import.meta.env.BASE_URL}data/sources_mapped.json`)
       .then(res => res.json())
       .then(data => {
-        setSources(data);
+        setFetched(sourceItems(data));
         setLoading(false);
       })
       .catch(err => {
         console.error("Failed to load sources:", err);
         setLoading(false);
       });
-  }, []);
+  }, [embeddedSources]);
 
-  const filteredEntries = Object.entries(sources).filter(([key, meta]) => {
+  const filteredEntries = sources.filter((meta) => {
     const search = searchTerm.toLowerCase();
-    return key.toLowerCase().includes(search) || 
+    return meta.key.toLowerCase().includes(search) || 
            meta.title.toLowerCase().includes(search) || 
            (meta.author && meta.author.toLowerCase().includes(search));
-  }).sort((a, b) => a[1].title.localeCompare(b[1].title));
+  });
 
   if (loading) {
     return <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-secondary)' }}>Loading Bibliography...</div>;
@@ -75,6 +76,7 @@ const Sources = () => {
         <meta property="og:image" content="https://echodrift.lipu.dev/og-preview.png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={SITE_IMAGE_ALT} />
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
@@ -110,9 +112,9 @@ const Sources = () => {
       </div>
 
       <div style={{ display: 'grid', gap: '1rem' }}>
-        {filteredEntries.map(([key, meta]) => (
+        {filteredEntries.map((meta) => (
           <div 
-            key={key} 
+            key={meta.key} 
             style={{ 
               background: 'var(--surface-color)', 
               padding: '1.5rem', 

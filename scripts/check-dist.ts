@@ -16,9 +16,6 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(__dirname, '../dist');
 const ORIGIN = 'https://echodrift.lipu.dev';
-// Head-only shells, client-rendered by design (the `shells` list in
-// scripts/prerender.ts): their #root is empty, everything else is checked.
-const SHELL_PAGES = new Set(['/sources', '/stats']);
 
 const errors: string[] = [];
 const fail = (msg: string) => errors.push(msg);
@@ -57,7 +54,7 @@ function checkPage(loc: string) {
   if (!attr(html, /<title>([^<]+)<\/title>/)?.trim()) fail(`${rel}: empty <title>`);
 
   const root = html.indexOf('<div id="root" data-prerendered>');
-  if (!SHELL_PAGES.has(new URL(loc).pathname) && (root < 0 || !/<h1[\s>]/.test(html.slice(root)))) {
+  if (root < 0 || !/<h1[\s>]/.test(html.slice(root))) {
     fail(`${rel}: #root not prerendered (no data-prerendered root with an <h1>)`);
   }
 

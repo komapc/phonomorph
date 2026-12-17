@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildPayload, landmarkItems } from './transformPayload';
+import { buildPayload, landmarkItems, sourceItems } from './transformPayload';
 import type { PayloadContext } from './transformPayload';
 import type { IPASymbol, Transformation, TransformationMeta } from './loader';
 import { hubNameOk } from '../utils/hubName';
@@ -67,5 +67,18 @@ describe('landmarkItems', () => {
       { id: 'k_to_tsh', name: 'Affrication', from: 'k', to: 'tʃ' },
       { id: 'p_to_f', name: 'Spirantization', from: 'p', to: 'f' },
     ]);
+  });
+});
+
+describe('sourceItems', () => {
+  it('lists the bibliography by title, with the citation as the key', () => {
+    const items = sourceItems({
+      'Wells 1982': { title: 'Accents of English', author: 'John C. Wells', year: 1982, url: 'https://example.org/' },
+      'Žirmunskij': { title: 'Žirmunskij', unmapped: true },
+      'A History of Greek': { title: 'A History of Greek', unmapped: true },
+    });
+    expect(items.map((s) => s.key)).toEqual(['A History of Greek', 'Wells 1982', 'Žirmunskij']);
+    expect(items[1]).toEqual({ key: 'Wells 1982', title: 'Accents of English', author: 'John C. Wells', year: 1982, url: 'https://example.org/' });
+    expect(JSON.stringify(items[0])).toBe('{"key":"A History of Greek","title":"A History of Greek"}');
   });
 });
