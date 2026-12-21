@@ -48,7 +48,7 @@ function AppContent() {
           </div>
         </div>
         <SearchBar onResultClick={handleSearchResult} />
-        <nav className="flex-row">
+        <nav className="header-nav">
           <Link to="/directory" className="nav-link">Directory</Link>
           <Link to="/families" className="nav-link">Families</Link>
           <Link to="/laws" className="nav-link">Sound Laws</Link>
