@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { hubExamples, hubSample, inFamily } from './hubExamples';
+import { hubExamples, hubSample } from './hubExamples';
 import type { Transformation } from './loader';
 
 const entry = (language: string, languageFamily: string, words: string[], extra = {}) => ({
@@ -29,7 +29,8 @@ describe('hubExamples', () => {
   });
 
   it('leaves a family hub without examples from other families', () => {
-    expect(hubExamples('family', 'Indo-European', shift(entry('Irish', 'Goidelic', ['a'])))).toEqual([]);
+    expect(hubExamples('family', 'Germanic', shift(entry('Irish', 'Goidelic', ['a'])))).toEqual([]);
+    expect(hubExamples('family', 'Indo-European', shift(entry('Irish', 'Goidelic', ['a'])))).toHaveLength(1);
   });
 
   it('prefers historical changes and marks synchronic entries', () => {
@@ -37,18 +38,6 @@ describe('hubExamples', () => {
     const free = entry('Dutch', 'West Germanic', ['b'], { isAllophone: true, variation: 'free' });
     expect(hubExamples('process', 'Lenition', shift(allo, entry('Welsh', 'Brythonic', ['c'])))[0].to).toBe('c');
     expect(hubExamples('family', 'Germanic', shift(allo, free)).map((e) => e.kind)).toEqual(['allophone', 'free']);
-  });
-});
-
-describe('inFamily', () => {
-  it('accepts the family and subgroups named after it', () => {
-    expect(inFamily('Germanic', 'Germanic')).toBe(true);
-    expect(inFamily('West Germanic', 'Germanic')).toBe(true);
-  });
-  it('rejects wider groups, compounds and missing labels', () => {
-    expect(inFamily('Greater Central Philippine', 'Central Philippine')).toBe(false);
-    expect(inFamily('Balto-Slavic', 'Slavic')).toBe(false);
-    expect(inFamily(undefined, 'Slavic')).toBe(false);
   });
 });
 

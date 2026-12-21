@@ -49,8 +49,8 @@ FAMILY_TERMS = {
     "Romance", "Germanic", "Slavic", "Sino-Tibetan", "Japonic", "Austronesian",
     "Indo-European", "Semitic", "Afroasiatic", "Dravidian", "Turkic", "Mongolic",
     "Uralic", "Kartvelian", "Niger-Congo", "Bantu", "Mayan", "Indo-Aryan",
-    "Iranian", "Celtic", "Baltic", "Koreanic", "Tai-Kadai", "Austroasiatic",
-    "Afro-Asiatic", "Nakh-Dagestani", "Quechuan", "Athabaskan", "Algonquian",
+    "Iranian", "Celtic", "Baltic", "Koreanic", "Kra-Dai", "Austroasiatic",
+    "Afro-Asiatic", "Northeast Caucasian", "Quechuan", "Athabaskan", "Algonquian",
     "Cushitic", "Berber", "Chadic", "Nilotic", "Pama-Nyungan", "Na-Dene",
     "Eskimo-Aleut", "Tibeto-Burman", "Oto-Manguean", "Panoan",
 }

@@ -17,7 +17,7 @@ Each documented shift is one JSON file: `public/data/transformations/<fromId>_to
 | `isAllophone` | boolean | Set when at least one entry is synchronic allophony (mirrors the entry flags) |
 | `languageExamples[].isAllophone` | boolean | Marks an entry as synchronic allophony rather than a historical change |
 
-Use the most specific clade for `languageFamily` (e.g. "Italic", not "Indo-European", for Latin). Omit empty `note` fields.
+Use the most specific clade for `languageFamily` (e.g. "Italic", not "Indo-European", for Latin). If the clade is new to the atlas, add it to `src/data/familyTree.ts` under its family. Use "Kra-Dai" (not "Tai-Kadai") and "Northeast Caucasian" (not "Nakh-Daghestanian"). Omit empty `note` fields.
 
 ## Before opening a PR
 

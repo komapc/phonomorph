@@ -3,6 +3,7 @@
 import type { Transformation } from './loader';
 import type { HubMode, HubPayload } from './transformPayload';
 import { hubLanguage } from '../utils/languageNames';
+import { inFamily } from './familyTree';
 
 export interface HubExample {
   /** Raw language label; left out when it is the hub's own name. */
@@ -16,17 +17,6 @@ export interface HubExample {
 
 /** Examples per shift. Broad hubs show fewer: Lenition alone has 141 shifts. */
 export const MAX_EXAMPLES: Record<HubMode, number> = { language: 3, family: 2, process: 1 };
-
-/**
- * Whether an entry's languageFamily belongs on a family hub: the same name, or
- * a subgroup that is spelled as one ("West Germanic" under Germanic). "Greater X"
- * is wider than X, so it is not one. Entries whose subgroup doesn't show in the
- * name ("Goidelic" under Indo-European) are left out rather than guessed.
- */
-export function inFamily(label: string | undefined, family: string): boolean {
-  if (!label) return false;
-  return label === family || (label.endsWith(` ${family}`) && !label.startsWith('Greater '));
-}
 
 export function hubExamples(mode: HubMode, name: string, t: Pick<Transformation, 'languageExamples'>): HubExample[] {
   const entries = (t.languageExamples || []).filter((le) => {
