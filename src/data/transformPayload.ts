@@ -2,6 +2,7 @@
 // object. Built at build time by scripts/prerender.ts (and embedded in the
 // static HTML) or in the browser after a client-side navigation.
 import type { IPASymbol, Transformation, TransformationMeta } from './loader';
+import type { HubExample } from './hubExamples';
 
 export interface SourceMeta {
   title: string;
@@ -103,8 +104,11 @@ export interface HubPayload {
   kind: 'hub';
   mode: HubMode;
   name: string;
-  /** `pair` is the IPA pair ("[p] → [f]"); `summary` is filled on sound-law hubs. */
-  shifts: { id: string; name: string; pair?: string; summary?: string }[];
+  /**
+   * `pair` is the IPA pair ("[p] → [f]"); `summary` is filled on sound-law hubs;
+   * `examples` are the hub's own words for the shift (see hubExamples.ts).
+   */
+  shifts: { id: string; name: string; pair?: string; summary?: string; examples?: HubExample[] }[];
   /** Distinct languages across `shifts` (process hubs; used in the title). */
   languages?: number;
 }

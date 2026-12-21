@@ -38,6 +38,12 @@ describe('hubSeo', () => {
     expect(hubSeo('family', 'Germanic', 389).description).toContain('389');
   });
 
+  it('quotes an example in the description when the page has one', () => {
+    const s = hubSeo('language', 'Azerbaijani', 3, undefined, '[q] → [x]: *aq → ax');
+    expect(s.description).toBe('Azerbaijani (language): 3 documented sound changes with word examples and sources, e.g. [q] → [x]: *aq → ax.');
+    expect(hubSeo('process', 'Lenition', 141, 315, 'x → y').description).toMatch(/^A phonetic process/);
+  });
+
   it('describes the shared preview image (og:image:alt)', () => {
     const alt = hubSeo('language', 'German', 50).head.filter(t => t.attrs.property === 'og:image:alt');
     expect(alt).toHaveLength(1);

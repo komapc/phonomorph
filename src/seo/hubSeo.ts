@@ -43,8 +43,9 @@ export const MIN_INDEXED_HUB_SHIFTS = 3;
 /**
  * `languages` is the number of distinct languages across the hub's shifts; process
  * hubs use it in the title ("Lenition — definition and examples in 315 languages").
+ * `sample` is one example from the page (hubSample), quoted in the description.
  */
-export function hubSeo(mode: HubKind, name: string, count: number, languages?: number): HubSeo {
+export function hubSeo(mode: HubKind, name: string, count: number, languages?: number, sample?: string): HubSeo {
   const path = `/${mode}/${encodeURIComponent(name)}`;
   const canonical = SITE_ORIGIN + path;
   const law = mode === 'process' ? lawFor(name) : undefined;
@@ -60,10 +61,12 @@ export function hubSeo(mode: HubKind, name: string, count: number, languages?: n
     ? clampText(law.intro, 158)
     : definition
       ? clampText(definition, 158)
-      : clampText(
-        `${count} documented phonetic shifts and sound changes for the ${NOUN[mode]} ${name} — transformations, language examples and sources on the ${SITE_NAME} atlas.`,
-        200
-      );
+      : sample
+        ? `${name} (${NOUN[mode]}): ${count} documented sound ${count === 1 ? 'change' : 'changes'}${inLanguages} with word examples and sources, e.g. ${sample}.`
+        : clampText(
+          `${count} documented phonetic shifts and sound changes for the ${NOUN[mode]} ${name} — transformations, language examples and sources on the ${SITE_NAME} atlas.`,
+          200
+        );
   // Hubs with fewer than MIN_INDEXED_HUB_SHIFTS shifts are thin near-duplicates:
   // linkable, not indexed.
   const robots = count < MIN_INDEXED_HUB_SHIFTS ? 'noindex, follow' : undefined;

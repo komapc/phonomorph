@@ -22,6 +22,7 @@ import { execSync } from 'child_process';
 import { transformSummary } from '../src/utils/transformMeta';
 import { lawFor } from '../src/data/laws';
 import { hubNameOk } from '../src/utils/hubName';
+import { hubExamples, hubSample } from '../src/data/hubExamples';
 import { hubLanguage } from '../src/utils/languageNames';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -212,15 +213,23 @@ async function main() {
           mode,
           name,
           ...(languages !== undefined && { languages }),
-          shifts: law
-            ? shifts.map((s) => {
-                const t = byId.get(s.id);
-                const [from, to] = s.id.split('_to_');
-                return t ? { ...s, summary: transformSummary(symbol(from), symbol(to), t) } : s;
-              })
-            : shifts,
+          shifts: shifts.map((s) => {
+            const t = byId.get(s.id);
+            if (!t) return s;
+            const [from, to] = s.id.split('_to_');
+            const examples = hubExamples(mode, name, t);
+            // The index put this shift on the hub because of an entry in this
+            // language; finding none means the two rules have drifted apart.
+            if (mode === 'language' && !examples.length) throw new Error(`${s.id}: no example for its language hub "${name}"`);
+            return {
+              ...s,
+              ...(law && { summary: transformSummary(symbol(from), symbol(to), t) }),
+              ...(examples.length && { examples }),
+            };
+          }),
         };
-        await writePage(`/${mode}/${encodeURIComponent(name)}`, payload, hubSeo(mode, name, shifts.length, languages).head, path.join(mode, `${name}.html`));
+        const { head } = hubSeo(mode, name, shifts.length, languages, hubSample(payload.shifts));
+        await writePage(`/${mode}/${encodeURIComponent(name)}`, payload, head, path.join(mode, `${name}.html`));
         hubs++;
       }
     }
